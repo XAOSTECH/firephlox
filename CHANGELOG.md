@@ -1,5 +1,5 @@
 
-## [0.1.0] - 2026-11-13
+## [0.1.0] - 2026-11-30 (re-release)
 
 ### Added
 - add --culprits=N for multi-pathogen elimination
@@ -35,6 +35,7 @@
 - list vault directory before filtering instead of glob-expanding inside it
 
 ### Changed
+- chore(deps)(deps): bump XAOSTECH/dev-control/.github/actions/identity
 - chore(dc-init): update workflows,actions,docs
 - chore: humanise hard-wrapped comments and prose
 - docs(FINDINGS): add confirmed root cause - gfx.* namespace
