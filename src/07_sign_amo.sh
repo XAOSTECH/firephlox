@@ -13,46 +13,46 @@ readonly FIREPHLOX_SIGNED_XPI_CACHE="${HOME}/.cache/firephlox"
 readonly FIREPHLOX_SIGNED_XPI="${FIREPHLOX_SIGNED_XPI_CACHE}/apple-music-shuffle@firephlox-signed.xpi"
 
 firephlox_sign_amo() {
-	firephlox_section 'Task 5 · AMO extension signing'
+    firephlox_section 'Task 5 · AMO extension signing'
 
-	if [[ "${FIREPHLOX_SIGN:-0}" != '1' ]]; then
-		if [[ -f "${FIREPHLOX_SIGNED_XPI}" ]]; then
-			local age_days
-			age_days=$(( ( $(date +%s) - $(stat -c %Y "${FIREPHLOX_SIGNED_XPI}") ) / 86400 ))
-			firephlox_ok "Using cached signed XPI (${age_days}d old): ${FIREPHLOX_SIGNED_XPI}"
-		else
-			firephlox_warn 'Extension not signed — run with --sign to sign it via AMO.'
-			firephlox_warn 'Until signed, Firefox Release will not load the extension.'
-			firephlox_info 'Credentials: https://addons.mozilla.org/en-US/developers/addon/api/key/'
-		fi
-		return 0
-	fi
+    if [[ "${FIREPHLOX_SIGN:-0}" != '1' ]]; then
+        if [[ -f "${FIREPHLOX_SIGNED_XPI}" ]]; then
+            local age_days
+            age_days=$((($(date +%s) - $(stat -c %Y "${FIREPHLOX_SIGNED_XPI}")) / 86400))
+            firephlox_ok "Using cached signed XPI (${age_days}d old): ${FIREPHLOX_SIGNED_XPI}"
+        else
+            firephlox_warn 'Extension not signed — run with --sign to sign it via AMO.'
+            firephlox_warn 'Until signed, Firefox Release will not load the extension.'
+            firephlox_info 'Credentials: https://addons.mozilla.org/en-US/developers/addon/api/key/'
+        fi
+        return 0
+    fi
 
-	local api_key="${FIREPHLOX_AMO_KEY:-}"
-	local api_secret="${FIREPHLOX_AMO_SECRET:-}"
+    local api_key="${FIREPHLOX_AMO_KEY:-}"
+    local api_secret="${FIREPHLOX_AMO_SECRET:-}"
 
-	if [[ -z "${api_key}" ]]; then
-		firephlox_info 'Get credentials at: https://addons.mozilla.org/en-US/developers/addon/api/key/'
-		printf '  AMO API Key: '
-		read -r api_key
-	fi
-	if [[ -z "${api_secret}" ]]; then
-		printf '  AMO API Secret: '
-		read -rs api_secret
-		printf '\n'
-	fi
+    if [[ -z "${api_key}" ]]; then
+        firephlox_info 'Get credentials at: https://addons.mozilla.org/en-US/developers/addon/api/key/'
+        printf '  AMO API Key: '
+        read -r api_key
+    fi
+    if [[ -z "${api_secret}" ]]; then
+        printf '  AMO API Secret: '
+        read -rs api_secret
+        printf '\n'
+    fi
 
-	[[ -z "${api_key}" || -z "${api_secret}" ]] && firephlox_die 'AMO credentials are required.'
+    [[ -z "${api_key}" || -z "${api_secret}" ]] && firephlox_die 'AMO credentials are required.'
 
-	# The unsigned XPI to submit must already exist from Task 4.
-	local ext_id='apple-music-shuffle@firephlox'
-	local unsigned_xpi="${HOME}/snap/firefox/common/extensions/${ext_id}.xpi"
-	[[ -f "${unsigned_xpi}" ]] || firephlox_die "Unsigned XPI not found: ${unsigned_xpi} (run firephlox without --sign first)"
+    # The unsigned XPI to submit must already exist from Task 4.
+    local ext_id='apple-music-shuffle@firephlox'
+    local unsigned_xpi="${HOME}/snap/firefox/common/extensions/${ext_id}.xpi"
+    [[ -f "${unsigned_xpi}" ]] || firephlox_die "Unsigned XPI not found: ${unsigned_xpi} (run firephlox without --sign first)"
 
-	firephlox_info 'Submitting XPI to AMO for signing…'
-	firephlox_mkdir "${FIREPHLOX_SIGNED_XPI_CACHE}"
+    firephlox_info 'Submitting XPI to AMO for signing…'
+    firephlox_mkdir "${FIREPHLOX_SIGNED_XPI_CACHE}"
 
-	python3 - "${unsigned_xpi}" "${api_key}" "${api_secret}" "${ext_id}" "${FIREPHLOX_SIGNED_XPI}" <<'PYTHON'
+    python3 - "${unsigned_xpi}" "${api_key}" "${api_secret}" "${ext_id}" "${FIREPHLOX_SIGNED_XPI}" <<'PYTHON'
 import sys, json, time, hashlib, hmac, base64, uuid, urllib.request, urllib.error, os
 
 unsigned_xpi, api_key, api_secret, ext_id, out_path = sys.argv[1:6]
@@ -134,6 +134,6 @@ with urllib.request.urlopen(req) as resp:
 print(f'  Signed XPI saved to {out_path}')
 PYTHON
 
-	firephlox_ok "Extension signed → ${FIREPHLOX_SIGNED_XPI}"
-	firephlox_info 'Re-run firephlox (without --sign) to deploy the signed XPI.'
+    firephlox_ok "Extension signed → ${FIREPHLOX_SIGNED_XPI}"
+    firephlox_info 'Re-run firephlox (without --sign) to deploy the signed XPI.'
 }
