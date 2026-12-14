@@ -1,5 +1,5 @@
 
-## [0.1.0] - 2026-11-30 (re-release)
+## [0.1.0] - 2026-12-14 (re-release)
 
 ### Added
 - add --culprits=N for multi-pathogen elimination
@@ -19,6 +19,7 @@
 - add flags for profile diagnostics and snapshot transplant
 
 ### Fixed
+- apply ShellCheck, shfmt and CodeQL remediation
 - wait for snap Firefox startup and guard sleep with || true
 - move all large staging from /tmp to ~/.cache/firephlox
 - improve --cleanup with size report, singular/plural, and Phlox flavour
@@ -35,6 +36,9 @@
 - list vault directory before filtering instead of glob-expanding inside it
 
 ### Changed
+- chore(dc-init): load workflows,actions,docs
+- chore(workflows): update source-resolved action dependencies
+- chore(deps)(deps): bump signpath/github-action-submit-signing-request
 - chore(deps)(deps): bump XAOSTECH/dev-control/.github/actions/identity
 - chore(dc-init): update workflows,actions,docs
 - chore: humanise hard-wrapped comments and prose
